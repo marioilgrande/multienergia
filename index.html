@@ -916,7 +916,7 @@ const FASTWEB = {
   DISP:0.011,
   // luce a consumo
   DOM_FIX_RAW:0.190, DOM_FLEX_SPREAD:0.026, DOM_CANONE_LISTINO:13,
-  get BIZ_FIX_RAW(){ return this._nov16Active() ? 0.177 : 0.180; }, BIZ_FLEX_SPREAD:0.030, BIZ_CANONE_LISTINO:20,
+  get BIZ_FIX_RAW(){ return this._dec01Active() ? 0.199 : (this._nov16Active() ? 0.177 : 0.180); }, BIZ_FLEX_SPREAD:0.030, BIZ_CANONE_LISTINO:20,
   // gas
   GAS_DOM_SPREAD:0.10, GAS_BIZ_SPREAD:0.13,
   GAS_DOM_CANONE_LISTINO:15, GAS_BIZ_CANONE_LISTINO:20,
@@ -953,6 +953,9 @@ const FASTWEB = {
      Gas FLAT convergenza 11€ e 5 anni (fino a 5.000 sottoscrizioni); Gas Flex domestico convergenza 6€ (canone 9);
      Luce FIX Business 0,177 €/kWh e Gas FIX Business 0,76 €/Smc, entrambe 36 mesi */
   _nov16Active(){ return new Date() >= new Date(2026,10,16); },
+  /* Listino dal 01/12/2026 (offerte dal 1 al 17 dicembre): chiusa la promo Black Friday,
+     Luce FIX Business 0,199 €/kWh (36 mesi), tutto il resto confermato; scadenze al 17 dicembre */
+  _dec01Active(){ return new Date() >= new Date(2026,11,1); },
   domFixValidita(){ return this._nov16Active() ? "5 anni (fino a 17.500 sottoscrizioni)" : "12 mesi"; },
   gasBizFixValidita(){ return this._nov16Active() ? "36 mesi" : "24 mesi"; },
   // LUCE FIX PER TE — Limited Edition 22-31/10/2026: domestico, anche non clienti, 0,119 €/kWh + disp.,
@@ -1005,6 +1008,9 @@ const FASTWEB = {
   EXPIRY_OCT26:{ flat:"15 novembre", fix:"15 novembre", flex:"15 novembre",
                  businessFix:"15 novembre", businessFlex:"15 novembre",
                  gasDom:"15 novembre", gasBiz:"15 novembre", gasFlat:"15 novembre", gasBizFix:"15 novembre" },
+  EXPIRY_DEC01:{ flat:"17 dicembre", fix:"17 dicembre", flex:"17 dicembre",
+                 businessFix:"17 dicembre", businessFlex:"17 dicembre",
+                 gasDom:"17 dicembre", gasBiz:"17 dicembre", gasFlat:"17 dicembre", gasBizFix:"17 dicembre" },
   EXPIRY_NOV16:{ flat:"30 novembre", fix:"30 novembre", flex:"30 novembre",
                  businessFix:"30 novembre", businessFlex:"30 novembre",
                  gasDom:"30 novembre", gasBiz:"30 novembre", gasFlat:"30 novembre", gasBizFix:"30 novembre" },
@@ -1012,6 +1018,7 @@ const FASTWEB = {
                  businessFix:"25 ottobre", businessFlex:"25 ottobre",
                  gasDom:"25 ottobre", gasBiz:"25 ottobre", gasFlat:"25 ottobre", gasBizFix:"25 ottobre" },
   expiry(key){
+    if(this._dec01Active())      return this.EXPIRY_DEC01[key]||this.EXPIRY_LEGACY;
     if(this._nov16Active())      return this.EXPIRY_NOV16[key]||this.EXPIRY_LEGACY;
     if(this._oct26Active())      return this.EXPIRY_OCT26[key]||this.EXPIRY_LEGACY;
     if(this._oct08Active())      return this.EXPIRY_OCT08[key]||this.EXPIRY_LEGACY;
