@@ -835,8 +835,23 @@ function avg(keys, prop){
   keys.forEach(k=>{ const m=monthByKey[k]; if(m){ s+=m[prop]; c++; } });
   return c ? s/c : 0;
 }
-/* Un'offerta sparisce dal confronto quando la data di sottoscrivibilità è passata */
+/* PMI Sorgenia: in vendita SOLO i listini L1 e L2 (indicazione di Mario, 30/11/2026; stessa regola del portale Info utili).
+   Il listino si legge dal nome ("Fisso per Te L2", "… Gas L1") oppure dalla variante come nelle CTE:
+   Light = L1, Light Plus = L2 (Plus, Premium, Corporate sono L3 e oltre). Le PMI fuori listino si trattano come scadute.
+   Per riaprire altri listini basta aggiungerli a PMI_LISTINI. */
+const PMI_LISTINI = ["L1", "L2"];
+function listinoPmi(o){
+  const n = String(o.nome || "");
+  const m = n.match(/\bL(\d+)\b/);
+  if (m) return "L" + m[1];
+  if (/\bLight Plus\b/.test(n)) return "L2";
+  if (/\bLight\b/.test(n)) return "L1";
+  return null;
+}
+function pmiFuoriListino(o){ return !!o && o.segmento === "pmi" && !PMI_LISTINI.includes(listinoPmi(o)); }
+/* Un'offerta sparisce dal confronto quando la data di sottoscrivibilità è passata (o è una PMI Sorgenia fuori listino) */
 function offertaScaduta(off){
+  if(pmiFuoriListino(off)) return true;
   if(!off || !off.scadenza) return false;
   const p = String(off.scadenza).split("/");
   if(p.length !== 3) return false;
