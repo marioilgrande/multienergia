@@ -838,8 +838,12 @@ function avg(keys, prop){
 /* PMI Sorgenia: in vendita SOLO i listini L1 e L2 (indicazione di Mario, 30/11/2026; stessa regola del portale Info utili).
    Il listino si legge dal nome ("Fisso per Te L2", "… Gas L1") oppure dalla variante come nelle CTE:
    Light = L1, Light Plus = L2 (Plus, Premium, Corporate sono L3 e oltre). Le PMI fuori listino si trattano come scadute.
-   Per riaprire altri listini basta aggiungerli a PMI_LISTINI. */
+   Per riaprire altri listini basta aggiungerli a PMI_LISTINI.
+   30/11/2026 sera: dal listino del 01/12 Mario tiene anche Next e-Business Gas L3: L3 vale solo per le offerte
+   vendibili dal 01/12/2026 (PMI_LISTINI_DAL), le vecchie PMI L3 restano fuori. */
 const PMI_LISTINI = ["L1", "L2"];
+const PMI_LISTINI_DAL = { L3: "01/12/2026" };
+function ggNum(s){ const p = String(s || "").split("/"); return p.length === 3 ? +(p[2] + p[1] + p[0]) : 0; }
 function listinoPmi(o){
   const n = String(o.nome || "");
   const m = n.match(/\bL(\d+)\b/);
@@ -848,7 +852,12 @@ function listinoPmi(o){
   if (/\bLight\b/.test(n)) return "L1";
   return null;
 }
-function pmiFuoriListino(o){ return !!o && o.segmento === "pmi" && !PMI_LISTINI.includes(listinoPmi(o)); }
+function pmiFuoriListino(o){
+  if(!o || o.segmento !== "pmi") return false;
+  const l = listinoPmi(o);
+  if(PMI_LISTINI.includes(l)) return false;
+  return !(PMI_LISTINI_DAL[l] && ggNum(o.dal) >= ggNum(PMI_LISTINI_DAL[l]));
+}
 /* Un'offerta sparisce dal confronto quando la data di sottoscrivibilità è passata (o è una PMI Sorgenia fuori listino) */
 function offertaScaduta(off){
   if(pmiFuoriListino(off)) return true;
@@ -1665,6 +1674,13 @@ const SORGENIA = {
   id:"sorgenia", label:"Sorgenia", color:"#1C3155",
   DISP_LUCE:0.02,
   OFFERTE:[
+    // ---- LISTINO DAL 01/12/2026 (CTE valide dal 01/12 al 14/12/2026): per indicazione di Mario (30/11) in vendita SOLO queste 5, le altre scadono il 30/11 ----
+    // Next Energy Ventiquattro luce 0,1636 lordo = 0,1487 netto, quota 144, fee 25° mese 0,0321; gas 0,622 · Next e-Business Gas L21 (micro) 0,827 quota 120, L1 0,767 e L3 0,747 (PMI) quota 79,2
+    { nome:"Next Energy Ventiquattro Luce", cliente:"domestico", fornitura:"luce", tipo:"fissa", prezzoFisso:0.1487, prezzoFissoCte:0.1636, pcv:144, sconto:[0.05,0.10], dopo:"PUN + 0,0321 €/kWh + Indice GO", durataFisso:"24 mesi", dopoDa:"dal 25° mese", dal:"01/12/2026", scadenza:"14/12/2026", nota:"Prezzo bloccato 24 mesi, profilo monorario. Solo POD senza contratto Sorgenia in essere. Bolletta digitale, fatturazione mensile, pagamento con SDD o carta. Recesso anticipato con onere fino a 90-750 € in base alla potenza (90 € fino a 3 kW), ridotto in 24esimi." },
+    { nome:"Next Energy Ventiquattro Gas",  cliente:"domestico", fornitura:"gas",  tipo:"fissa", prezzoFisso:0.622, pcv:144, sconto:[0.05,0.10], dopo:"PSV + 0,1915 €/Smc", durataFisso:"24 mesi", dopoDa:"dal 25° mese", dal:"01/12/2026", scadenza:"14/12/2026", nota:"Prezzo bloccato 24 mesi. Solo PDR senza contratto Sorgenia in essere. Bolletta digitale, fatturazione mensile, pagamento con SDD o carta." },
+    { nome:"Next e-Business Ventiquattro Gas L21", cliente:"business", fornitura:"gas", tipo:"fissa", prezzoFisso:0.827, pcv:120, sconto:[0.05,0.10], durataFisso:"24 mesi", dopoDa:"dal 25° mese", dopo:"PSV + 0,2875 €/Smc", dal:"01/12/2026", scadenza:"14/12/2026", nota:"Prezzo bloccato 24 mesi. Solo nuovi clienti con partita IVA e consumi fino a 50.000 Smc/anno. Fattura digitale, pagamento con SDD o carta. Nessun onere di recesso." },
+    { nome:"Next e-Business Ventiquattro Gas L1 · PMI", cliente:"business", segmento:"pmi", fornitura:"gas", tipo:"fissa", prezzoFisso:0.767, pcv:79.2, sconto:[0.05,0.10], durataFisso:"24 mesi", dopoDa:"dal 25° mese", dopo:"PSV + 0,15 €/Smc", dal:"01/12/2026", scadenza:"14/12/2026", nota:"Prezzo bloccato 24 mesi. Solo nuovi clienti con partita IVA e consumi fino a 50.000 Smc/anno. Fattura digitale, pagamento con SDD o carta. Nessun onere di recesso." },
+    { nome:"Next e-Business Ventiquattro Gas L3 · PMI", cliente:"business", segmento:"pmi", fornitura:"gas", tipo:"fissa", prezzoFisso:0.747, pcv:79.2, sconto:[0.05,0.10], durataFisso:"24 mesi", dopoDa:"dal 25° mese", dopo:"PSV + 0,12 €/Smc", dal:"01/12/2026", scadenza:"14/12/2026", nota:"Prezzo bloccato 24 mesi. Solo nuovi clienti con partita IVA e consumi fino a 50.000 Smc/anno. Fattura digitale, pagamento con SDD o carta. Nessun onere di recesso." },
     // ---- DOMESTICO · PREZZO FISSO 24 MESI · NEXT ENERGY VENTIQUATTRO (vendibile dal 01/10/2026) ----
     // CTE del 12/10/2026 (luce 0,1688 lordo = 0,1535 netto, gas 0,6927): sostituiscono quelle dell'01/10, ora scadute l'11/10
     // Listino del 19/10/2026: sostituisce le righe sotto (ora con scadenza 18/10)
