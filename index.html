@@ -1904,6 +1904,8 @@ const SORGENIA = {
    - dom.prezzo = prezzo con domiciliazione scritto a mano (Special Days / Fibra: 30% + 5% sul listino = −35%)
    - dal / scadenza = finestra di vendibilità (fuori finestra l'offerta sparisce)
    Allineato al COMPARATORE PLENITUDE della campagna 2026.11 (24/11/2026). */
+const PLENITUDE_DAL_4DIC = "04/12/2026";    /* listino 4-15/12: Fixa Time 24 Base al posto di Fixa Black Friday */
+const PLENITUDE_SCAD_4DIC = "15/12/2026";
 const PLENITUDE_DAL_24NOV = "24/11/2026";   /* campagna 2026.11 */
 const PLENITUDE_SCAD_FIBRA = "03/12/2026";  /* Fixa Time 24 Fibra (presentazione fibra del 24/11) */
 const PLENITUDE_SCAD_FIXA = "03/12/2026";   /* Fixa Black Friday, Fixa Time 12 */
@@ -1917,6 +1919,35 @@ const PLENITUDE = {
   DISP_LUCE:0.02,
   REGOLE:"Solo cambio fornitore (switch). Niente subentri, prime attivazioni né cambi prodotto. Ammesso anche lo switch con voltura, luce e gas.",
   OFFERTE:[
+      /* ---------- LISTINO DAL 04/12 AL 15/12/2026: CTE del 04/12 (Fixa Time 24 Base, Fixa Time 12); Fixa Time 24 Fibra dalla presentazione (CTE in arrivo) ---------- */
+      { nome:"Fixa Time 24 Base Luce", fam:"Fixa Time 24 Base", cliente:"domestico", fornitura:"luce",
+        tipo:"fissa", prezzoFisso:0.146, prezzoFissoCte:0.1606, pcv:144, dom:{tipo:"perc", val:0.05}, durata:"24 mesi",
+        fasce:"F1 0,1657 · F23 0,1576 €/kWh",
+        esaurimento:true, dal:PLENITUDE_DAL_4DIC, scadenza:PLENITUDE_SCAD_4DIC, codice:"LFIXA24VBAS041226", cte:"fixa-time-24-base-041226.pdf",
+        nota:"Offerta di punta: prezzo fisso 24 mesi, energia 100% rinnovabile certificata." },
+      { nome:"Fixa Time 24 Base Gas", fam:"Fixa Time 24 Base", cliente:"domestico", fornitura:"gas",
+        tipo:"fissa", prezzoFisso:0.76, pcv:144, dom:{tipo:"perc", val:0.05}, durata:"24 mesi",
+        esaurimento:true, dal:PLENITUDE_DAL_4DIC, scadenza:PLENITUDE_SCAD_4DIC, codice:"GFIXA24BAS041226", cte:"fixa-time-24-base-041226.pdf",
+        nota:"Offerta di punta: prezzo fisso 24 mesi riferito a PCS 0,03852 GJ/Smc." },
+      { nome:"Fixa Time 24 Fibra Luce", fam:"Fixa Time 24 Fibra", cliente:"domestico", fornitura:"luce",
+        tipo:"fissa", prezzoFisso:0.146, prezzoFissoCte:0.1606, pcv:108, dom:{tipo:"perc", val:0.05}, durata:"24 mesi",
+        fibra:true, fasce:"F1 0,1657 · F23 0,1576 €/kWh",
+        dal:PLENITUDE_DAL_4DIC, scadenza:PLENITUDE_SCAD_4DIC, codice:"", cte:"",
+        nota:"Solo insieme alla fibra Plenitude: quota fissa 108 €/anno invece di 144 e fibra a 22,90 €/mese per 24 mesi." },
+      { nome:"Fixa Time 24 Fibra Gas", fam:"Fixa Time 24 Fibra", cliente:"domestico", fornitura:"gas",
+        tipo:"fissa", prezzoFisso:0.76, pcv:108, dom:{tipo:"perc", val:0.05}, durata:"24 mesi",
+        fibra:true,
+        dal:PLENITUDE_DAL_4DIC, scadenza:PLENITUDE_SCAD_4DIC, codice:"", cte:"",
+        nota:"Solo insieme alla fibra Plenitude: quota fissa 108 €/anno invece di 144 e fibra a 22,90 €/mese per 24 mesi." },
+      { nome:"Fixa Time 12 Luce", fam:"Fixa Time 12", cliente:"domestico", fornitura:"luce",
+        tipo:"fissa", prezzoFisso:0.2, prezzoFissoCte:0.22, pcv:96, dom:{tipo:"perc", val:0.05}, durata:"12 mesi",
+        fasce:"F1 0,2244 · F23 0,2175 €/kWh",
+        esaurimento:true, dal:PLENITUDE_DAL_4DIC, scadenza:PLENITUDE_SCAD_4DIC, codice:"LFIXATIVBAS041226", cte:"fixa-time-12-041226.pdf",
+        nota:"Prezzo fisso 12 mesi, quota fissa più bassa del listino. Alla scadenza Plenitude comunica le nuove condizioni con 90 giorni di anticipo." },
+      { nome:"Fixa Time 12 Gas", fam:"Fixa Time 12", cliente:"domestico", fornitura:"gas",
+        tipo:"fissa", prezzoFisso:0.98, pcv:96, dom:{tipo:"perc", val:0.05}, durata:"12 mesi",
+        esaurimento:true, dal:PLENITUDE_DAL_4DIC, scadenza:PLENITUDE_SCAD_4DIC, codice:"GFIXATIBAS041226", cte:"fixa-time-12-041226.pdf",
+        nota:"Prezzo fisso 12 mesi riferito a PCS 0,03852 GJ/Smc. Alla scadenza Plenitude comunica le nuove condizioni con 90 giorni di anticipo." },
       /* ---------- CAMPAGNA 2026.11, dal 24/11/2026: CTE del 24/11. Senza CTE (dalla presentazione): Fixa Time 24 Fibra, Trend Business luce e Premium luce ---------- */
       { nome:"Fixa Black Friday Luce", fam:"Fixa Black Friday", cliente:"domestico", fornitura:"luce",
         tipo:"fissa", prezzoFisso:0.146, prezzoFissoCte:0.1606, pcv:144, dom:{tipo:"perc", val:0.05}, durata:"24 mesi",
