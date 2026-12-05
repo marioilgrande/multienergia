@@ -343,6 +343,13 @@
   .offer.no-risp{box-shadow:0 3px 12px rgba(31,37,69,.06)}
   .ribbon.ko{background:linear-gradient(90deg,#8a93ad,#6b7490)}
 
+  .perc-pill{display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:800; white-space:nowrap; vertical-align:middle}
+  .perc-pill.ok{background:#d7f1e2; color:#17683d}
+  .perc-pill.ko{background:#fbdcdf; color:#a3222c}
+  .et-val .perc-pill{margin-top:5px}
+  .rk-d .perc-pill{font-size:11px; padding:1px 7px; margin:2px 0 1px}
+  .eb-right{text-align:right; flex:0 0 auto}
+  .eb-right .perc-pill{margin-top:6px}
   .rk-tool{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; margin:-6px 0 10px; font-size:12px; color:var(--muted); font-weight:600}
   details.rk{background:#fff; border:1px solid var(--line); border-left:5px solid #ccc; border-radius:12px; margin-bottom:8px; box-shadow:0 2px 8px rgba(31,37,69,.05)}
   details.rk.ok{border-left-color:#1f9e5a}
@@ -1473,7 +1480,7 @@ function renderFlatAnnual(o){
     const ok = fa.delta>=0;
     html += `<div class="annual-box ${ok?'ok':'ko'}">
       <div class="annual-lbl">${ok?'★ Risparmio ANNUO stimato':'Maggior costo annuo stimato'}</div>
-      <div class="annual-val">€ ${money(Math.abs(fa.delta))}</div>
+      <div class="annual-val">€ ${money(Math.abs(fa.delta))}${percSegno(fa.delta,fa.spesaAnnua)?` <span class="perc-pill ${ok?"ok":"ko"}">${percSegno(fa.delta,fa.spesaAnnua)}</span>`:""}</div>
       <div class="annual-sub">Spesa annua attuale € ${money(fa.spesaAnnua)} &nbsp;→&nbsp; con l'offerta € ${money(fa.totalAnnual)}/anno</div>
     </div>`;
   } else {
@@ -2776,6 +2783,16 @@ function esitoOfferta(o){
   const ok = fa ? fa.delta > 0 : o.risparmio > 0;
   return { ok, periodo:o.risparmio, annuo, flatAnnua:!!fa };
 }
+/* Percentuale sulla spesa attuale, come negli altri comparatori: |attuale − offerta| / attuale */
+function percNum(delta, base){ return (base>0 && isFinite(delta) && delta!==0) ? Math.abs(delta)/base*100 : null; }
+const fmtPerc = p => p.toLocaleString("it-IT",{minimumFractionDigits:1, maximumFractionDigits:1}) + "%";
+/* "−12,3%" se si risparmia, "+4,1%" se l'offerta costa di più */
+const percSegno = (delta, base) => { const p = percNum(delta, base); return p==null ? "" : (delta>0?"−":"+") + fmtPerc(p); };
+/* percentuale "che conta" per l'offerta: annua per le FLAT con spesa annua, altrimenti sul periodo */
+function percOfferta(o){
+  const fa = o.flat && o.flatAnnual && o.flatAnnual.hasSpesa ? o.flatAnnual : null;
+  return fa ? percSegno(fa.delta, fa.spesaAnnua) : percSegno(o.risparmio, o.costoAttuale);
+}
 const segnoEur = v => (v>0?"+ ":(v<0?"− ":""))+"€ "+moneyG(Math.abs(v));
 const mesiLbl = n => `${n} ${n===1?"mese":"mesi"}`;
 
@@ -2794,7 +2811,7 @@ function renderEsitoTop(luce, gas){
     return { html:`<div class="et-row ${e.ok?"ok":"ko"}">
         <span class="et-ico" aria-hidden="true">${ico}</span>
         <div class="et-mid"><div class="et-verd">${e.ok?"✓ ":"✕ "}${verd}</div><div class="et-sub">${sub}</div><div class="et-sub">${n} offerte confrontate · ${nOk} con risparmio</div></div>
-        <div class="et-val"><strong>${segnoEur(val)}</strong><small>${e.ok?(e.flatAnnua?"risparmio annuo":"risparmio stimato"):(e.flatAnnua?"in più all'anno":"in più sul periodo")}</small></div>
+        <div class="et-val"><strong>${segnoEur(val)}</strong>${percOfferta(b)?`<span class="perc-pill ${e.ok?"ok":"ko"}">${percOfferta(b)} sulla spesa ${e.flatAnnua?"annua":"attuale"}</span>`:""}<small>${e.ok?(e.flatAnnua?"risparmio annuo":"risparmio stimato"):(e.flatAnnua?"in più all'anno":"in più sul periodo")}</small></div>
       </div>`, e, b };
   };
   const L = riga(luce,"luce"), G = riga(gas,"gas");
@@ -2802,7 +2819,9 @@ function renderEsitoTop(luce, gas){
   if(L && G && L.e.ok && G.e.ok){
     const per = (L.e.flatAnnua?0:L.e.periodo) + (G.e.flatAnnua?0:G.e.periodo);
     const ann = (L.e.annuo||0) + (G.e.annuo||0);
-    tot = `<div class="et-tot"><span>Risparmio totale luce + gas</span><div><strong>${segnoEur(ann)} all'anno</strong>${per>0 && !L.e.flatAnnua && !G.e.flatAnnua ? `<em>${segnoEur(per)} sul periodo della bolletta</em>`:""}</div></div>`;
+    // percentuale sul totale delle due bollette (solo se entrambe confrontate sul periodo)
+    const pTot = (!L.e.flatAnnua && !G.e.flatAnnua) ? percSegno(per, L.b.costoAttuale + G.b.costoAttuale) : "";
+    tot = `<div class="et-tot"><span>Risparmio totale luce + gas</span><div><strong>${segnoEur(ann)} all'anno${pTot?` · ${pTot}`:""}</strong>${per>0 && !L.e.flatAnnua && !G.e.flatAnnua ? `<em>${segnoEur(per)} sul periodo della bolletta</em>`:""}</div></div>`;
   }
   return `<div class="esito-top">
     <div class="et-tit"><b>Esito del confronto</b><span>stime sui dati della bolletta inserita</span></div>
@@ -2813,7 +2832,8 @@ function renderEsitoTop(luce, gas){
 /* Riga compatta della classifica: si apre sul dettaglio completo dell'offerta */
 function rkDeltaHTML(o){
   const e = esitoOfferta(o), v = e.flatAnnua ? e.annuo : e.periodo;
-  return `<strong>${segnoEur(v)}</strong><small>${e.ok?(e.flatAnnua?"risparmio annuo":"risparmio stimato"):(e.flatAnnua?"in più all'anno":"maggior costo")}</small>`;
+  const pc = percOfferta(o);
+  return `<strong>${segnoEur(v)}</strong>${pc?`<span class="perc-pill ${e.ok?"ok":"ko"}">${pc}</span>`:""}<small>${e.ok?(e.flatAnnua?"risparmio annuo":"risparmio stimato"):(e.flatAnnua?"in più all'anno":"maggior costo")}</small>`;
 }
 function renderRankRow(o, rank){
   const e = esitoOfferta(o);
@@ -2897,7 +2917,7 @@ function renderCard(o){
       <div class="eb-sub">${ok
         ? (o.flat ? `bolletta del periodo (${mesiLbl(o.nMesi)}) contro il canone dell'offerta` : `sul periodo di ${mesiLbl(o.nMesi)} · circa € ${moneyG(Math.abs(es.annuo||0))} all'anno`)
         : `l'offerta costa più della bolletta attuale` + (o.flat?"":` · circa € ${moneyG(Math.abs(es.annuo||0))} in più all'anno`)}</div></div>
-      <div class="eb-val">${segnoEur(o.risparmio)}</div>
+      <div class="eb-right"><div class="eb-val">${segnoEur(o.risparmio)}</div>${percSegno(o.risparmio,o.costoAttuale)?`<span class="perc-pill ${ok?"ok":"ko"}">${percSegno(o.risparmio,o.costoAttuale)} sulla spesa attuale</span>`:""}</div>
     </div>`;
   const margBadge = o.marginalita ? `<span class="badge b-fix">★ Alta marginalità</span>` : "";
   const bollinoBadge = (o.brandId==="alperia")
@@ -2975,8 +2995,8 @@ function buildPdfModel(o){
     const F = FASTWEB, f = o.flat, tv = f.tiers.find(x=>x.t===f.currentT), gas = f.kind==="gas", u = gas ? "Smc" : "kWh";
     const pDiff = o.risparmio, aDiff = o.flatAnnual ? o.flatAnnual.delta : null;
     sub = "Canone mensile fisso · uso domestico";
-    tiles = [{ label:`Risparmio ${s} nel periodo`, value:pDiff, sub:mesiTxt(f.numMesi) }];
-    if(aDiff!=null) tiles.push({ label:`Risparmio ${s} annuo stimato`, value:aDiff, sub:`spesa annua ${E(f.spesaAnnua)} -> ${E(tv.totalAnnual)} con l'offerta` });
+    tiles = [{ label:`Risparmio ${s} nel periodo` + (percNum(pDiff,o.costoAttuale)!=null ? " · "+fmtPerc(percNum(pDiff,o.costoAttuale)) : ""), value:pDiff, sub:mesiTxt(f.numMesi) }];
+    if(aDiff!=null) tiles.push({ label:`Risparmio ${s} annuo stimato` + (percNum(aDiff,f.spesaAnnua)!=null ? " · "+fmtPerc(percNum(aDiff,f.spesaAnnua)) : ""), value:aDiff, sub:`spesa annua ${E(f.spesaAnnua)} -> ${E(tv.totalAnnual)} con l'offerta` });
     const pot = String(I.potenza||"3").replace(".",",")+" kW";
     const rows = gas ? [
       ...pdfCanoneRows("Canone mensile fisso", tv.monthly, tv.listino, tv.cliente, f.conv),
@@ -3022,7 +3042,7 @@ function buildPdfModel(o){
     extra.unshift(gas ? "Vendibile solo in Switch, uso domestico C2-C3; 1 cambio soglia e 1 cambio modalità di fatturazione inclusi; extra soglia conteggiato fino a 1.500 Smc/anno." : "");
   } else {
     sub = o.tipoBadge.text + (biz ? " · Partita IVA" : " · uso domestico");
-    tiles = [{ label:`Risparmio ${s} nel periodo`, value:o.risparmio, sub:mesiTxt(o.nMesi) }];
+    tiles = [{ label:`Risparmio ${s} nel periodo` + (percNum(o.risparmio,o.costoAttuale)!=null ? " · "+fmtPerc(percNum(o.risparmio,o.costoAttuale)) : ""), value:o.risparmio, sub:mesiTxt(o.nMesi) }];
     conds = [{ name:o.nome, tipo:s, rows: o.pdfCond && o.pdfCond.length ? o.pdfCond
       : [["Tipologia", o.tipoBadge.text], ...(o.validita ? [["Condizioni", o.validita]] : [])] }];
     const consumo = isGas ? svc.smc : svc.kwh;
@@ -3342,20 +3362,22 @@ function inviaWhatsApp(id){
   const ok=o.risparmio>=0; const imp=money(Math.abs(o.risparmio));
   const det=o.dettaglio.map(r=>`- ${r.label}: ${r.value}`).join("\n");
   let esito;
+  const pcP = percNum(o.risparmio, o.costoAttuale), pP = pcP!=null ? ` (${fmtPerc(pcP)})` : "";
   if(o.flat && o.flatAnnual){
     const fa=o.flatAnnual;
     const annualSaving = fa.hasSpesa ? fa.delta : null;
     if(annualSaving!==null && annualSaving >= 24){
-      esito = `*RISPARMIO ANNUO STIMATO: € ${money(annualSaving)}*\n(sul periodo: ${ok?`risparmio € ${imp}`:`offerta più alta di € ${imp}, ma sull'anno conviene`})`;
+      const pcA = percNum(annualSaving, fa.spesaAnnua);
+      esito = `*RISPARMIO ANNUO STIMATO: € ${money(annualSaving)}${pcA!=null?` (${fmtPerc(pcA)})`:""}*\n(sul periodo: ${ok?`risparmio € ${imp}`:`offerta più alta di € ${imp}, ma sull'anno conviene`})`;
     } else if(fa.hasSpesa){
       esito = ok
-        ? `*RISPARMIO SUL PERIODO: € ${imp}*\n(risparmio annuo stimato € ${money(Math.max(annualSaving,0))})`
+        ? `*RISPARMIO SUL PERIODO: € ${imp}${pP}*\n(risparmio annuo stimato € ${money(Math.max(annualSaving,0))})`
         : `*Sul periodo l'offerta è più alta di € ${imp}*\n(costo annuo stimato € ${money(fa.totalAnnual)})`;
     } else {
       esito = `${ok?`*RISPARMIO SUL PERIODO: € ${imp}*`:`*Sul periodo l'offerta è più alta di € ${imp}*`}\n(costo annuo stimato € ${money(fa.totalAnnual)} — inserisci la spesa annua per il confronto annuale)`;
     }
   } else {
-    esito = ok ? `*RISPARMIO STIMATO: € ${imp}*` : `*MAGGIOR COSTO STIMATO: € ${imp}*`;
+    esito = ok ? `*RISPARMIO STIMATO: € ${imp}${pP}*` : `*MAGGIOR COSTO STIMATO: € ${imp}${pP}*`;
   }
 
   const msg=`*PREVENTIVO ${o.brandLabel.toUpperCase()}*
