@@ -1,4 +1,6 @@
 // Lettura automatica della bolletta (PDF) per il Comparatore Multienergia.
+// Legge anche l'intervallo del consumo annuo (consumoAnnuoDal/Al -> consumoAnnuoMesi): se copre meno di
+// 6 mesi il risparmio annuo non si dà (stessa regola dei comparatori Sorgenia e Plenitude, 06/12/2026).
 // L'AI (Gemini) ESTRAE soltanto i numeri scritti in bolletta: nessun prezzo e nessun
 // calcolo nasce qui. Il confronto lo fa il comparatore con le sue formule, dopo che
 // l'operatore ha controllato i campi compilati.
@@ -63,6 +65,8 @@ const SCHEMA = {
         quotaFissaRete: { type: 'NUMBER', nullable: true },
         totaleBolletta: { type: 'NUMBER', nullable: true },
         consumoAnnuo: { type: 'NUMBER', nullable: true },
+        consumoAnnuoDal: { type: 'STRING', nullable: true },
+        consumoAnnuoAl: { type: 'STRING', nullable: true },
         spesaAnnua: { type: 'NUMBER', nullable: true },
         potenzaKw: { type: 'NUMBER', nullable: true }
       }
@@ -82,6 +86,8 @@ const SCHEMA = {
         quotaFissaRete: { type: 'NUMBER', nullable: true },
         totaleBolletta: { type: 'NUMBER', nullable: true },
         consumoAnnuo: { type: 'NUMBER', nullable: true },
+        consumoAnnuoDal: { type: 'STRING', nullable: true },
+        consumoAnnuoAl: { type: 'STRING', nullable: true },
         spesaAnnua: { type: 'NUMBER', nullable: true }
       }
     }
@@ -112,6 +118,7 @@ Regole:
   - La vendita è SEMPRE minore del totale quando c'è una riga di rete: controlla che vendita + rete = totale.
 - "totaleBolletta": il "Totale bolletta" del servizio nel periodo (IVA inclusa) SENZA il canone RAI: se c'è un "Totale da pagare" che aggiunge il canone RAI, prendi il "Totale bolletta" prima del canone. Se la bolletta è unica per luce e gas e il totale non è separabile, metti il totale solo nel servizio luce e null nel gas.
 - "consumoAnnuo": il consumo annuo scritto in bolletta (kWh/anno per la luce come totale delle fasce F1+F2+F3, Smc/anno per il gas), se presente.
+- "consumoAnnuoDal"/"consumoAnnuoAl": l'intervallo a cui si riferisce quel consumo annuo, formato "GG/MM/AAAA", se è scritto (es. "Consumo annuo dal 01/11/2025 al 31/10/2026" => "01/11/2025" e "31/10/2026"; per un cliente attivo da poco l'intervallo può essere più corto di un anno, es. "dal 01/08/2026 al 31/10/2026"). Se la bolletta non indica l'intervallo, null.
 - "spesaAnnua": la "Spesa annua" in euro scritta in bolletta per quel servizio (di solito accanto al consumo annuo), se presente.
 - "kwhFatturati"/"smcFatturati" possono essere 0 se nel periodo non c'è stato consumo: in quel caso scrivi 0, non null.
 - "potenzaKw": la POTENZA IMPEGNATA (contrattuale) scritta nei dati della fornitura, in kW (se manca, la potenza disponibile). NON i kW della riga "Quota potenza" dello scontrino e NON la potenza massima prelevata.
@@ -157,6 +164,13 @@ function mesiDaPeriodo(dal, al) {
   }
   return out.length ? out : null;
 }
+// mesi coperti dall'intervallo del consumo annuo (giorni / 30,44, arrotondato a 0,1); null se le date mancano
+function mesiCoperti(dal, al) {
+  const d = s => { const m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(String(s || '').trim()); return m ? new Date(Date.UTC(+m[3], +m[2] - 1, +m[1])) : null; };
+  const a = d(dal), b = d(al);
+  if (!a || !b || b < a || (b - a) / 864e5 > 800) return null;
+  return Math.round(((b - a) / 864e5 + 1) / 30.44 * 10) / 10;
+}
 const testo = (v, max = 120) => (v == null ? null : String(v).trim().slice(0, max) || null);
 
 // Spesa per la vendita di una voce dello scontrino, con controllo di coerenza:
@@ -184,6 +198,7 @@ function normalizza(d) {
     quotaFissa: vendita(d.luce, 'quotaFissa', 1e5),
     totaleBolletta: num(d.luce.totaleBolletta, 1e6),
     consumoAnnuo: num(d.luce.consumoAnnuo, 1e7),
+    consumoAnnuoMesi: mesiCoperti(d.luce.consumoAnnuoDal, d.luce.consumoAnnuoAl),
     spesaAnnua: num(d.luce.spesaAnnua, 1e6),
     potenzaKw: num(d.luce.potenzaKw, 1e4)
   } : null;
@@ -194,6 +209,7 @@ function normalizza(d) {
     quotaFissa: vendita(d.gas, 'quotaFissa', 1e5),
     totaleBolletta: num(d.gas.totaleBolletta, 1e6),
     consumoAnnuo: num(d.gas.consumoAnnuo, 1e7),
+    consumoAnnuoMesi: mesiCoperti(d.gas.consumoAnnuoDal, d.gas.consumoAnnuoAl),
     spesaAnnua: num(d.gas.spesaAnnua, 1e6)
   } : null;
   // business: lo dice l'uso della fornitura o la Partita IVA dell'intestatario, non solo l'AI

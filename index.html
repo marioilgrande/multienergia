@@ -196,6 +196,9 @@
   .fb-ci input{-moz-appearance:textfield; appearance:textfield}
   .fb-ci input::-webkit-inner-spin-button,.fb-ci input::-webkit-outer-spin-button{-webkit-appearance:none; margin:0}
   .fb-u{position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:13px; font-weight:800; color:var(--ts); pointer-events:none}
+  .fb-annuo{margin-top:10px; padding-top:10px; border-top:1px dashed var(--bd)}
+  .fb-annuo .fb-ci input{padding-right:84px}
+  .fb-aiuto{display:block; font-size:11.5px; color:var(--muted); font-weight:600; margin-top:4px; line-height:1.35}
   .fb-somma{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:10px; padding:8px 10px; border-radius:9px; background:var(--sf); font-weight:800; font-size:14px; color:var(--ts)}
   .fb-brandbox-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
   .fb-brandbox{border:1px solid var(--line); border-top:4px solid var(--bc,var(--line)); border-radius:12px; padding:12px 14px; background:#fff; min-width:0}
@@ -340,6 +343,10 @@
   .eb-val{font-size:28px; font-weight:800; white-space:nowrap; line-height:1}
   .esito-box.ok .eb-val{color:#1f9e5a}
   .esito-box.ko .eb-val{color:#c62828}
+  .annuo-riga{margin:-4px 0 10px; padding:8px 12px; border-radius:9px; font-size:12.8px; font-weight:600; line-height:1.45}
+  .annuo-riga.annuo-reale{background:#ecf8f1; color:#17683d; border:1px solid #b9e3cb}
+  .annuo-riga.annuo-stima{background:#fdf6e0; color:#6b5210; border:1px solid #f0dfa8}
+  .annuo-riga.annuo-escluso{background:#f6f7fa; color:#6a748a; border:1px solid #e4e6ef}
   .offer.no-risp{box-shadow:0 3px 12px rgba(31,37,69,.06)}
   .ribbon.ko{background:linear-gradient(90deg,#8a93ad,#6b7490)}
 
@@ -611,20 +618,19 @@
                 <div class="fb-campo"><label for="quotaConsumiLuce">Quota per consumi <span class="fb-h">(spesa per la vendita)</span></label><div class="fb-ci"><input id="quotaConsumiLuce" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"><span class="fb-u">€</span></div></div>
                 <div class="fb-campo"><label for="quotaFissaLuce">Quota fissa <span class="fb-h">(spesa per la vendita)</span></label><div class="fb-ci"><input id="quotaFissaLuce" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"><span class="fb-u">€</span></div></div>
                 <div class="fb-somma"><span>Spesa materia energia</span><span id="fbSumLuce">€ 0,00</span></div>
+                <div class="fb-campo fb-annuo"><label for="consumoAnnuo">Consumo annuo <span class="fb-cons">facoltativo</span></label><div class="fb-ci"><input id="consumoAnnuo" type="number" min="0" step="1" inputmode="numeric" placeholder="dalla bolletta"><span class="fb-u">kWh/anno</span></div><small class="fb-aiuto">Serve per il risparmio sull'anno di tutti i brand e per le FLAT. Se manca, il risparmio annuo è una stima dal periodo.</small></div>
               </div>
               <div class="fb-blocco fb-brand" data-brand-req="fastweb" data-brand-tint="fastweb">
                 <div class="fb-blocco-t"><span class="fb-pill" data-pill="fastweb"></span> Offerte FLAT a fasce</div>
                 <div class="fb-campo"><label for="totaleBolletta">Totale bolletta del periodo</label><div class="fb-ci"><input id="totaleBolletta" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"><span class="fb-u">€</span></div></div>
-                <div class="fb-riga2">
-                  <div class="fb-campo"><label for="consumoAnnuo">Consumo annuo</label><div class="fb-ci"><input id="consumoAnnuo" type="number" min="0" step="1" inputmode="numeric" placeholder="0"><span class="fb-u">kWh</span></div></div>
-                  <div class="fb-campo"><label for="potenza">Potenza</label><div class="fb-ci">
+                <div class="fb-campo"><label for="potenza">Potenza</label><div class="fb-ci">
                     <select id="potenza">
                       <option value="3">3 kW</option>
                       <option value="4.5">4,5 kW</option>
                       <option value="6">6 kW</option>
                       <option value="altro">Oltre 6 kW (no FLAT)</option>
                     </select></div></div>
-                </div>
+                <div class="fb-h" style="font-size:12px;margin-bottom:8px">Per le FLAT serve anche il consumo annuo, qui sopra.</div>
                 <div class="fb-campo"><label for="spesaAnnua">Spesa annua luce <span class="fb-cons">consigliata</span></label><div class="fb-ci"><input id="spesaAnnua" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Es. 1200,00"><span class="fb-u">€</span></div></div>
               </div>
             </div>
@@ -642,14 +648,12 @@
                 <div class="fb-campo"><label for="quotaConsumiGas">Quota per consumi <span class="fb-h">(spesa per la vendita)</span></label><div class="fb-ci"><input id="quotaConsumiGas" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"><span class="fb-u">€</span></div></div>
                 <div class="fb-campo"><label for="quotaFissaGas">Quota fissa <span class="fb-h">(spesa per la vendita)</span></label><div class="fb-ci"><input id="quotaFissaGas" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"><span class="fb-u">€</span></div></div>
                 <div class="fb-somma"><span>Spesa materia gas</span><span id="fbSumGas">€ 0,00</span></div>
+                <div class="fb-campo fb-annuo"><label for="consumoAnnuoGas">Consumo annuo <span class="fb-cons">facoltativo</span></label><div class="fb-ci"><input id="consumoAnnuoGas" type="number" min="0" step="1" inputmode="numeric" placeholder="dalla bolletta"><span class="fb-u">Smc/anno</span></div><small class="fb-aiuto">Serve per il risparmio sull'anno di tutti i brand e per le FLAT. Se manca, il risparmio annuo è una stima dal periodo.</small></div>
               </div>
               <div class="fb-blocco fb-brand" data-brand-req="fastweb" data-cliente="domestico" data-brand-tint="fastweb">
                 <div class="fb-blocco-t"><span class="fb-pill" data-pill="fastweb"></span> Gas FLAT a fasce</div>
                 <div class="fb-campo"><label for="totaleBollettaGas">Totale bolletta gas del periodo</label><div class="fb-ci"><input id="totaleBollettaGas" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"><span class="fb-u">€</span></div></div>
-                <div class="fb-riga2">
-                  <div class="fb-campo"><label for="consumoAnnuoGas">Consumo annuo</label><div class="fb-ci"><input id="consumoAnnuoGas" type="number" min="0" step="1" inputmode="numeric" placeholder="0"><span class="fb-u">Smc</span></div></div>
-                  <div class="fb-campo"><label for="spesaAnnuaGas">Spesa annua gas <span class="fb-cons">consigliata</span></label><div class="fb-ci"><input id="spesaAnnuaGas" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"><span class="fb-u">€</span></div></div>
-                </div>
+                <div class="fb-campo"><label for="spesaAnnuaGas">Spesa annua gas <span class="fb-cons">consigliata</span></label><div class="fb-ci"><input id="spesaAnnuaGas" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"><span class="fb-u">€</span></div></div>
               </div>
             </div>
           </section>
@@ -673,10 +677,6 @@
               <div class="fb-seg fb-seg-sm">
                 <label><input type="radio" name="fbSegmento" value="micro" checked><span>Microbusiness<small>Mass Market</small></span></label>
                 <label><input type="radio" name="fbSegmento" value="pmi"><span>PMI</span></label>
-              </div>
-              <div class="fb-riga2 fb-seg-cons">
-                <div class="fb-campo" data-seg-serv="luce"><label for="segAnnuoLuce">Consumo annuo luce</label><div class="fb-ci"><input id="segAnnuoLuce" type="number" min="0" step="1" inputmode="numeric" placeholder="dalla bolletta"><span class="fb-u">kWh</span></div></div>
-                <div class="fb-campo" data-seg-serv="gas"><label for="segAnnuoGas">Consumo annuo gas</label><div class="fb-ci"><input id="segAnnuoGas" type="number" min="0" step="1" inputmode="numeric" placeholder="dalla bolletta"><span class="fb-u">Smc</span></div></div>
               </div>
               <div class="hint" id="fbSegNota"></div>
               <select id="segmentoBiz" hidden>
@@ -1082,7 +1082,7 @@ const FASTWEB = {
           tipoBadge: kind==="fix"?{text:"Prezzo Fisso",cls:"b-fix"}:{text:"Indicizzata PUN",cls:"b-ind"},
           base:"materia", baseLabel:"spesa materia energia",
           periodo:monthLabels(input.luce.mesi), nMesi,
-          costoAttuale:input.luce.attuale, costoOfferta:tot, risparmio:input.luce.attuale-tot,
+          fissoPeriodo:fisso, costoAttuale:input.luce.attuale, costoOfferta:tot, risparmio:input.luce.attuale-tot,
           dettaglio:[
             {label:"Spesa materia energia", value:"€ "+money(energia)},
             {label:`Quota fissa € ${money(canone)}/mese × ${nMesi}${conv?" (sconto convergenza)":""}`, value:"€ "+money(fisso)},
@@ -1116,7 +1116,7 @@ const FASTWEB = {
           tipoBadge:{text:"Prezzo Fisso",cls:"b-fix"},
           base:"materia", baseLabel:"spesa materia energia",
           periodo:monthLabels(input.luce.mesi), nMesi,
-          costoAttuale:input.luce.attuale, costoOfferta:tot, risparmio:input.luce.attuale-tot,
+          fissoPeriodo:fisso, costoAttuale:input.luce.attuale, costoOfferta:tot, risparmio:input.luce.attuale-tot,
           dettaglio:[
             {label:"Spesa materia energia", value:"€ "+money(energia)},
             {label:`Commercializzazione € ${money(this.FIX_PER_TE_CANONE)}/mese × ${nMesi} (clienti e non clienti)`, value:"€ "+money(fisso)},
@@ -1164,7 +1164,7 @@ const FASTWEB = {
         tipoBadge:{text:"Indicizzata PSV",cls:"b-ind"},
         base:"materia", baseLabel:"spesa materia gas",
         periodo:monthLabels(input.gas.mesi), nMesi,
-        costoAttuale:input.gas.attuale, costoOfferta:tot, risparmio:input.gas.attuale-tot,
+        fissoPeriodo:fisso, costoAttuale:input.gas.attuale, costoOfferta:tot, risparmio:input.gas.attuale-tot,
         dettaglio:[
           {label:"Spesa gas naturale", value:"€ "+money(energia)},
           {label:`Commercializz. € ${money(canone)}/mese × ${nMesi}${conv?" (sconto convergenza)":""}`, value:"€ "+money(fisso)},
@@ -1193,7 +1193,7 @@ const FASTWEB = {
           tipoBadge:{text:"Prezzo Fisso",cls:"b-fix"},
           base:"materia", baseLabel:"spesa materia gas",
           periodo:monthLabels(input.gas.mesi), nMesi,
-          costoAttuale:input.gas.attuale, costoOfferta:tFix, risparmio:input.gas.attuale-tFix,
+          fissoPeriodo:fFix, costoAttuale:input.gas.attuale, costoOfferta:tFix, risparmio:input.gas.attuale-tFix,
           dettaglio:[
             {label:`Spesa gas naturale (${money(pFix)} €/Smc bloccato)`, value:"€ "+money(eFix)},
             {label:`Commercializz. € ${money(cFix)}/mese × ${nMesi}${conv?" (in convergenza con Luce)":" (listino)"}`, value:"€ "+money(fFix)},
@@ -1645,7 +1645,7 @@ const ALPERIA = {
           servizio, nome:"ALPERIA "+o.nome, tipoBadge,
           base:"materia", baseLabel: servizio==="gas" ? "spesa materia gas" : "spesa materia energia",
           periodo:monthLabels(svc.mesi), nMesi,
-          costoAttuale:svc.attuale, costoOfferta:tot, risparmio:svc.attuale-tot,
+          fissoPeriodo:fisso, costoAttuale:svc.attuale, costoOfferta:tot, risparmio:svc.attuale-tot,
           tipoPrezzo, bollino,
           requiresLuce: /luce Alperia abbinata/i.test(o.nota||""),
           requiresLuceText: "Solo con luce Alperia",
@@ -1885,7 +1885,7 @@ const SORGENIA = {
                            : {text: servizio==="gas"?"Indicizzata PSV":"Indicizzata PUN", cls:"b-ind"},
           base:"materia", baseLabel: servizio==="gas" ? "spesa materia gas" : "spesa materia energia",
           periodo:monthLabels(svc.mesi), nMesi,
-          costoAttuale:svc.attuale, costoOfferta:tot, risparmio:svc.attuale-tot,
+          fissoPeriodo:fisso, costoAttuale:svc.attuale, costoOfferta:tot, risparmio:svc.attuale-tot,
           tipoPrezzo: fissa ? "fissa" : "variabile",
           dettaglio:det, note,
           validita: fissoOra ? "prezzo bloccato "+(o.durataFisso||"24 mesi") : (fissa ? "dopo il prezzo fisso" : "12 mesi"),
@@ -2193,7 +2193,7 @@ const PLENITUDE = {
                            : {text: servizio==="gas"?"Indicizzata PSV":"Indicizzata PUN", cls:"b-ind"},
           base:"materia", baseLabel: servizio==="gas" ? "spesa materia gas" : "spesa materia energia",
           periodo:monthLabels(svc.mesi), nMesi,
-          costoAttuale:svc.attuale, costoOfferta:c.tot, risparmio:svc.attuale-c.tot,
+          fissoPeriodo:c.fisso, costoAttuale:svc.attuale, costoOfferta:c.tot, risparmio:svc.attuale-c.tot,
           tipoPrezzo: fissa ? "fissa" : "variabile",
           dettaglio:[
             {label: servizio==="gas"?"Spesa gas naturale":"Spesa materia energia", value:"€ "+money(c.energia)},
@@ -2408,11 +2408,8 @@ function fbInit(){
     fbSegmentoAuto();   // con il consumo annuo noto la dimensione la decide la regola
   }));
   ["consumoAnnuo","consumoAnnuoGas","kwh","smc"].forEach(id=>fbEl(id).addEventListener("input",fbSegmentoAuto));
-  // i campi consumo annuo nel riquadro Sorgenia sono copie di quelli di Fastweb (nascosti per le Partite IVA): stessi valori
-  [["segAnnuoLuce","consumoAnnuo"],["segAnnuoGas","consumoAnnuoGas"]].forEach(([a,b])=>{
-    fbEl(a).addEventListener("input",()=>{ fbEl(b).value = fbEl(a).value; fbEl(b).classList.remove("fb-auto"); fbSegmentoAuto(); });
-    fbEl(b).addEventListener("input",()=>{ fbEl(a).value = fbEl(b).value; fbEl(a).classList.toggle("fb-auto", fbEl(b).classList.contains("fb-auto")); });
-  });
+  // consumo annuo riscritto a mano: vale come anno pieno, si dimenticano i mesi letti in bolletta
+  ["consumoAnnuo","consumoAnnuoGas"].forEach(id=>fbEl(id).addEventListener("input",e=>{ if(e.isTrusted) delete fbEl(id).dataset.mesiCoperti; }));
   document.addEventListener("change",e=>{ if(e.target.matches?.('input[name="meseLuce"],input[name="meseGas"],input[name="fbModo"],input[name="fbTipo"],#periodiDiversi')) fbSegmentoAuto(); });
   document.querySelectorAll('input[name="fbModo"]').forEach(r=>r.addEventListener("change",fbAggiorna));
   ["quotaConsumiLuce","quotaFissaLuce","quotaConsumiGas","quotaFissaGas"].forEach(id=>fbEl(id).addEventListener("input",fbSomme));
@@ -2565,6 +2562,13 @@ function impApplica(b, nomeFile){
   const L=b.luce||{}, G=b.gas||{};
   metti("kwh",L.kwh); metti("quotaConsumiLuce",L.quotaConsumi); metti("quotaFissaLuce",L.quotaFissa);
   metti("totaleBolletta",L.totaleBolletta); metti("consumoAnnuo",L.consumoAnnuo);
+  // quanti mesi copre il consumo annuo scritto in bolletta: sotto i 6 il risparmio annuo non si dà
+  const mettiMesi = (id, serv) => { const el=fbEl(id); if(serv && serv.consumoAnnuoMesi!=null) el.dataset.mesiCoperti = serv.consumoAnnuoMesi; else delete el.dataset.mesiCoperti; };
+  mettiMesi("consumoAnnuo", b.luce); mettiMesi("consumoAnnuoGas", b.gas);
+  [["luce",b.luce],["gas",b.gas]].forEach(([nome,serv])=>{
+    if(serv && serv.consumoAnnuoMesi!=null && serv.consumoAnnuoMesi<6)
+      avvisi.push(`Il consumo annuo ${nome} in bolletta copre solo ${String(serv.consumoAnnuoMesi).replace(".",",")} mesi: il risparmio sull'anno non verrà calcolato.`);
+  });
   if(L.potenzaKw){ const k=L.potenzaKw; fbEl("potenza").value = k<=3.05?"3":(k<=4.55?"4.5":(k<=6.05?"6":"altro")); fbEl("potenza").classList.add("fb-auto"); n++; }
   metti("spesaAnnua",L.spesaAnnua);
   // gas
@@ -2602,6 +2606,7 @@ function gatherInput(){
   // il servizio spento nel passo "Cosa vuoi confrontare?" non entra nel calcolo
   const nL = id => modo==="gas"  ? 0 : num(id);
   const nG = id => modo==="luce" ? 0 : num(id);
+  const mesiCop = id => { const v = parseFloat(fbEl(id)?.dataset.mesiCoperti); return isFinite(v) ? v : null; };
   const diversi = document.getElementById("periodiDiversi").checked;
   const luceMesi = [...document.querySelectorAll('input[name="meseLuce"]:checked')].map(c=>c.value);
   const gasMesi = diversi
@@ -2618,6 +2623,7 @@ function gatherInput(){
     plenPertinenza: !!document.getElementById("plenPertinenza")?.checked,
     potenza: document.getElementById("potenza").value,
     consumoAnnuo: nL("consumoAnnuo"),
+    consumoAnnuoMesi: mesiCop("consumoAnnuo"),
     totaleBolletta: nL("totaleBolletta"),
     spesaAnnua: nL("spesaAnnua"),
     periodiDiversi: diversi,
@@ -2630,7 +2636,7 @@ function gatherInput(){
       mesi:gasMesi, smc:nG("smc"),
       quotaConsumi:nG("quotaConsumiGas"), quotaFissa:nG("quotaFissaGas"),
       attuale:nG("quotaConsumiGas")+nG("quotaFissaGas"),
-      consumoAnnuo:nG("consumoAnnuoGas"), totaleBolletta:nG("totaleBollettaGas"),
+      consumoAnnuo:nG("consumoAnnuoGas"), consumoAnnuoMesi: mesiCop("consumoAnnuoGas"), totaleBolletta:nG("totaleBollettaGas"),
       spesaAnnua:nG("spesaAnnuaGas"),
     },
   };
@@ -2691,6 +2697,7 @@ function runConfronto(skipSpesaCheck){
     o.costoAttuale = cent(o.costoAttuale);
     o.costoOfferta = cent(o.costoOfferta);
     o.risparmio    = cent(o.costoAttuale - o.costoOfferta);
+    o.annuo = o.flat ? null : risparmioAnnuo(o, input);
   });
 
   // assegna id e memorizza
@@ -2776,10 +2783,49 @@ function runConfronto(skipSpesaCheck){
   res.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
+/* Risparmio sull'anno (stessa regola dei comparatori Sorgenia e Plenitude, regola di Mario del 06/12/2026):
+   - "reale": con il consumo annuo = consumo annuo × (prezzo unitario attuale − offerta)
+     + 12 × (quota fissa mensile attuale − offerta). I prezzi unitari sono quelli del periodo analizzato;
+   - "stima": senza consumo annuo = risparmio del periodo / mesi × 12, e il risultato lo dice;
+   - "escluso": se il consumo annuo in bolletta copre meno di 6 mesi il risparmio annuo non si dà.
+   Le FLAT Fastweb hanno la loro regola (spesa annua dichiarata), non passano di qui. */
+function risparmioAnnuo(o, input){
+  const svc = o.servizio==="gas" ? input.gas : input.luce;
+  const consumo = o.servizio==="gas" ? svc.smc : svc.kwh;
+  const ca = o.servizio==="gas" ? svc.consumoAnnuo : input.consumoAnnuo;
+  const mc = o.servizio==="gas" ? svc.consumoAnnuoMesi : input.consumoAnnuoMesi;
+  const n = o.nMesi || 0;
+  if(!n) return null;
+  if(ca>0 && mc!=null && mc<6) return { tipo:"escluso", mesiCoperti:mc };
+  if(ca>0 && consumo>0 && o.fissoPeriodo!=null){
+    const unitAtt = svc.quotaConsumi / consumo, unitOff = (o.costoOfferta - o.fissoPeriodo) / consumo;
+    const valore = ca * (unitAtt - unitOff) + 12 * (svc.quotaFissa / n - o.fissoPeriodo / n);
+    return { tipo:"reale", valore:cent(valore), consumoAnnuo:ca };
+  }
+  return { tipo:"stima", valore:cent(o.risparmio / n * 12) };
+}
+/* Frase sul risparmio annuo, uguale in pagina, PDF e WhatsApp: dice sempre se è reale o una stima */
+function testoAnnuo(o){
+  const a = o.annuo; if(!a) return null;
+  const u = o.servizio==="gas" ? "Smc" : "kWh";
+  const eur = n => "€ " + moneyG(Math.abs(n));
+  if(a.tipo==="escluso"){
+    const m = a.mesiCoperti.toLocaleString("it-IT",{maximumFractionDigits:1});
+    return { tipo:a.tipo, breve:"risparmio annuo non calcolato", testo:`Risparmio sull'anno non calcolato: il consumo annuo in bolletta copre solo ${m} ${a.mesiCoperti===1?"mese":"mesi"} (servono almeno 6).` };
+  }
+  const cosa = a.valore>=0 ? "risparmio" : "maggior costo";
+  if(a.tipo==="reale") return { tipo:a.tipo, valore:a.valore,
+    breve:`circa ${eur(a.valore)} di ${cosa} all'anno`,
+    testo:`Sull'anno: circa ${eur(a.valore)} di ${cosa}, calcolato sul consumo annuo di ${numG(a.consumoAnnuo)} ${u}.` };
+  return { tipo:a.tipo, valore:a.valore,
+    breve:`STIMA: circa ${eur(a.valore)} di ${cosa} all'anno`,
+    testo:`Sull'anno (STIMA): circa ${eur(a.valore)} di ${cosa}. Il consumo annuo non è disponibile, quindi è una proiezione del periodo analizzato su 12 mesi.` };
+}
+
 /* Esito di un'offerta, come lo legge l'operatore: per le FLAT con spesa annua conta l'anno */
 function esitoOfferta(o){
   const fa = o.flat && o.flatAnnual && o.flatAnnual.hasSpesa ? o.flatAnnual : null;
-  const annuo = fa ? fa.delta : (o.nMesi ? o.risparmio / o.nMesi * 12 : null);
+  const annuo = fa ? fa.delta : (o.annuo && o.annuo.tipo!=="escluso" ? o.annuo.valore : null);
   const ok = fa ? fa.delta > 0 : o.risparmio > 0;
   return { ok, periodo:o.risparmio, annuo, flatAnnua:!!fa };
 }
@@ -2806,7 +2852,7 @@ function renderEsitoTop(luce, gas){
     const verd = e.ok ? `${S}: conviene cambiare` : `${S}: la bolletta attuale costa già meno`;
     const sub = e.ok
       ? `con <b>${b.brandLabel} · ${b.nome.replace(/^(PLENITUDE|SORGENIA|FASTWEB|ALPERIA)\s+/i,"")}</b>`
-        + (e.flatAnnua ? ` · sull'anno (offerta a canone)` : ` · sul periodo di ${mesiLbl(b.nMesi)}${e.annuo!=null?`, circa <b>€ ${moneyG(e.annuo)} all'anno</b>`:""}`)
+        + (e.flatAnnua ? ` · sull'anno (offerta a canone)` : ` · sul periodo di ${mesiLbl(b.nMesi)}${testoAnnuo(b)?`, <b>${testoAnnuo(b).breve}</b>`:""}`)
       : `nessuna delle ${n} offerte fa risparmiare: la più vicina è ${b.brandLabel} · ${b.nome.replace(/^(PLENITUDE|SORGENIA|FASTWEB|ALPERIA)\s+/i,"")}`;
     return { html:`<div class="et-row ${e.ok?"ok":"ko"}">
         <span class="et-ico" aria-hidden="true">${ico}</span>
@@ -2818,10 +2864,13 @@ function renderEsitoTop(luce, gas){
   let tot = "";
   if(L && G && L.e.ok && G.e.ok){
     const per = (L.e.flatAnnua?0:L.e.periodo) + (G.e.flatAnnua?0:G.e.periodo);
+    // l'annuo totale si dà solo se c'è per entrambi; "stima" se almeno uno è stimato
+    const annOk = L.e.annuo!=null && G.e.annuo!=null;
     const ann = (L.e.annuo||0) + (G.e.annuo||0);
+    const annStima = [L.b,G.b].some(x=>x.annuo && x.annuo.tipo==="stima");
     // percentuale sul totale delle due bollette (solo se entrambe confrontate sul periodo)
     const pTot = (!L.e.flatAnnua && !G.e.flatAnnua) ? percSegno(per, L.b.costoAttuale + G.b.costoAttuale) : "";
-    tot = `<div class="et-tot"><span>Risparmio totale luce + gas</span><div><strong>${segnoEur(ann)} all'anno${pTot?` · ${pTot}`:""}</strong>${per>0 && !L.e.flatAnnua && !G.e.flatAnnua ? `<em>${segnoEur(per)} sul periodo della bolletta</em>`:""}</div></div>`;
+    tot = `<div class="et-tot"><span>Risparmio totale luce + gas</span><div>${annOk?`<strong>${annStima?"circa ":""}${segnoEur(ann)} all'anno${pTot?` · ${pTot}`:""}</strong>`:`<strong>${segnoEur(per)} sul periodo${pTot?` · ${pTot}`:""}</strong>`}${annOk && per>0 && !L.e.flatAnnua && !G.e.flatAnnua ? `<em>${segnoEur(per)} sul periodo della bolletta${annStima?" · annuo stimato dal periodo":""}</em>`:""}</div></div>`;
   }
   return `<div class="esito-top">
     <div class="et-tit"><b>Esito del confronto</b><span>stime sui dati della bolletta inserita</span></div>
@@ -2915,8 +2964,8 @@ function renderCard(o){
   const esitoBox = `<div class="esito-box ${ok?'ok':'ko'}">
       <div><div class="eb-lbl">${ok?"✓ Risparmio stimato":"✕ Maggior costo stimato"}${o.flat?" sul periodo":""}</div>
       <div class="eb-sub">${ok
-        ? (o.flat ? `bolletta del periodo (${mesiLbl(o.nMesi)}) contro il canone dell'offerta` : `sul periodo di ${mesiLbl(o.nMesi)} · circa € ${moneyG(Math.abs(es.annuo||0))} all'anno`)
-        : `l'offerta costa più della bolletta attuale` + (o.flat?"":` · circa € ${moneyG(Math.abs(es.annuo||0))} in più all'anno`)}</div></div>
+        ? (o.flat ? `bolletta del periodo (${mesiLbl(o.nMesi)}) contro il canone dell'offerta` : `sul periodo di ${mesiLbl(o.nMesi)}`)
+        : `l'offerta costa più della bolletta attuale` + (o.flat?"":` · sul periodo di ${mesiLbl(o.nMesi)}`)}</div></div>
       <div class="eb-right"><div class="eb-val">${segnoEur(o.risparmio)}</div>${percSegno(o.risparmio,o.costoAttuale)?`<span class="perc-pill ${ok?"ok":"ko"}">${percSegno(o.risparmio,o.costoAttuale)} sulla spesa attuale</span>`:""}</div>
     </div>`;
   const margBadge = o.marginalita ? `<span class="badge b-fix">★ Alta marginalità</span>` : "";
@@ -2952,6 +3001,7 @@ function renderCard(o){
       </div>
 
       ${esitoBox}
+      ${(()=>{ const t = o.flat ? null : testoAnnuo(o); return t ? `<p class="annuo-riga annuo-${t.tipo}">${t.testo}</p>` : ""; })()}
       ${o.flat ? renderFlatAnnual(o) : ""}
 
       <details class="det">
@@ -3042,7 +3092,7 @@ function buildPdfModel(o){
     extra.unshift(gas ? "Vendibile solo in Switch, uso domestico C2-C3; 1 cambio soglia e 1 cambio modalità di fatturazione inclusi; extra soglia conteggiato fino a 1.500 Smc/anno." : "");
   } else {
     sub = o.tipoBadge.text + (biz ? " · Partita IVA" : " · uso domestico");
-    tiles = [{ label:`Risparmio ${s} nel periodo` + (percNum(o.risparmio,o.costoAttuale)!=null ? " · "+fmtPerc(percNum(o.risparmio,o.costoAttuale)) : ""), value:o.risparmio, sub:mesiTxt(o.nMesi) }];
+    tiles = [{ label:`Risparmio ${s} nel periodo` + (percNum(o.risparmio,o.costoAttuale)!=null ? " · "+fmtPerc(percNum(o.risparmio,o.costoAttuale)) : ""), value:o.risparmio, sub:mesiTxt(o.nMesi) + (testoAnnuo(o) ? " · " + testoAnnuo(o).testo : "") }];
     conds = [{ name:o.nome, tipo:s, rows: o.pdfCond && o.pdfCond.length ? o.pdfCond
       : [["Tipologia", o.tipoBadge.text], ...(o.validita ? [["Condizioni", o.validita]] : [])] }];
     const consumo = isGas ? svc.smc : svc.kwh;
@@ -3140,7 +3190,7 @@ function renderQuotePdf(m){
       const label = ok ? t.label : t.label.replace(/^Risparmio/,"Maggior costo");
       if(n===1){
         font("bold",9.5, ok?OK:KO); doc.text(label.toUpperCase(), x+6, y+7);
-        if(t.sub){ font("normal",7.8,TEXT); doc.text(doc.splitTextToSize(t.sub, tw-75)[0], x+6, y+13); }
+        if(t.sub){ font("normal",7.8,TEXT); doc.splitTextToSize(t.sub, tw-62).slice(0,2).forEach((l,j)=>doc.text(l, x+6, y+12.2+j*3.5)); }
         font("bold",22,DARK); textR((ok?"":"+ ")+E(t.value), x+tw-6, y+13);
       } else {
         font("bold",8.4, ok?OK:KO); doc.text(doc.splitTextToSize(label.toUpperCase(), tw-10)[0], x+6, y+5.8);
@@ -3378,6 +3428,7 @@ function inviaWhatsApp(id){
     }
   } else {
     esito = ok ? `*RISPARMIO STIMATO: € ${imp}${pP}*` : `*MAGGIOR COSTO STIMATO: € ${imp}${pP}*`;
+    const tA = testoAnnuo(o); if(tA) esito += "\n" + tA.testo;
   }
 
   const msg=`*PREVENTIVO ${o.brandLabel.toUpperCase()}*
